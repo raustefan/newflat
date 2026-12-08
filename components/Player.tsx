@@ -4,19 +4,21 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { COLLIDERS, roomAt, W, H, FLOOR, GROUND_Y, OPP_X, type AABB } from '@/lib/plan';
 import { doors, type DoorHandle } from './parts';
+import { inOld, OUTER_W } from '@/lib/oldflat';
 
 const EYE = 1.63, R = 0.18, WALK = 1.45, RUN = 2.8, FLY = 3.5, FLY_FAST = 10, G = 9.81, DEG = Math.PI / 180, SENS = 0.0022;
 export type Hud = { room: string; area: string; door: string; fly: boolean };
 
 // Coarse volumes for walking outside the flat.
-const BUILDING: AABB = [-12, W + 0.25, -7, 15];
+const BUILDING: AABB = [-2.85, W + 0.25, -7, 15];
+const OLD_BOX: AABB = [Math.min(...OUTER_W.map((p) => p[0])), -2.85, Math.min(...OUTER_W.map((p) => p[1])), Math.max(...OUTER_W.map((p) => p[1]))];
 const HOUSE_C: AABB = [OPP_X, OPP_X + 14, -16, 22];
 const ROOF = H + 0.5, ROOF_C = FLOOR + 1.0;
 const within = (b: AABB, x: number, z: number) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3];
 
 /** Height of the walkable surface under (x, z) for someone whose feet are at `feet`. */
 function floorAt(x: number, z: number, feet: number) {
-  if (within(BUILDING, x, z)) {
+  if (within(BUILDING, x, z) || inOld(x, z)) {
     if (feet >= ROOF - 0.05) return ROOF;
     if (feet >= -0.1) return 0;
   }
@@ -109,7 +111,7 @@ export default function Player({ onHud, onLock }: { onHud: (h: Hud) => void; onL
 
       let lists: AABB[][];
       if (s.feet > 2.5) lists = [];
-      else if (s.feet < -1) lists = [[BUILDING, HOUSE_C]];
+      else if (s.feet < -1) lists = [[BUILDING, HOUSE_C, OLD_BOX]];
       else {
         const extra = tmp.current.extra; extra.length = 0;
         doors.forEach((d) => { const b = d.aabb(); if (b) extra.push(b); });

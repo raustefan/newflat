@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { artCanvas, type Mats } from '@/lib/materials';
 import * as C from '@/lib/canvases';
-import { Box, RB, Model, Mirror, ColorBoxes, type B6 } from './parts';
+import { FBox as Box, RB, Model, Mirror, ColorBoxes, type B6 } from './parts';
 import { Cyl, Frame } from './Furniture';
 import { H, D, W, ZIMMER_DOOR } from '@/lib/plan';
 
@@ -17,7 +17,7 @@ const col = (c: string, rough = 0.6, metal = 0) => {
 };
 const rng = (seed: number) => { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); };
 
-function useWoods(m: Mats) {
+export function useWoods(m: Mats) {
   return useMemo(() => {
     const tint = (c: THREE.ColorRepresentation, rough = 0.55) => { const x = m.oak.clone(); x.color = new THREE.Color(c); x.roughness = rough; return x; };
     return {
@@ -36,7 +36,7 @@ function useWoods(m: Mats) {
     };
   }, [m]);
 }
-type Woods = ReturnType<typeof useWoods>;
+export type Woods = ReturnType<typeof useWoods>;
 
 /** Canvas / framed picture. Origin = bottom centre of the back; faces local +z. */
 function Pic({ p, w, h, tex, rotY = 0, lean = 0, depth = 0.02, frame, mat = 0 }: {
@@ -123,7 +123,7 @@ function Chandelier({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
   );
 }
 
-function DiningTable({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
+export function DiningTable({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
   const { x1, x2, z1, z2 } = TABLE, zm = (z1 + z2) / 2;
   const legs: B6[] = [[x1 + 0.06, x1 + 0.12, 0, 0.71, z1 + 0.06, z1 + 0.12], [x2 - 0.12, x2 - 0.06, 0, 0.71, z1 + 0.06, z1 + 0.12],
     [x1 + 0.06, x1 + 0.12, 0, 0.71, z2 - 0.12, z2 - 0.06], [x2 - 0.12, x2 - 0.06, 0, 0.71, z2 - 0.12, z2 - 0.06]];
@@ -133,7 +133,7 @@ function DiningTable({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
       <Box b={[x1 + 0.01, x2 - 0.01, 0.71, 0.75, zm + 0.0015, z2]} m={w.lightOak} />
       <Box b={[x1 + 0.12, x2 - 0.12, 0.63, 0.71, z1 + 0.08, z1 + 0.1]} m={w.lightOak} />
       <Box b={[x1 + 0.12, x2 - 0.12, 0.63, 0.71, z2 - 0.1, z2 - 0.08]} m={w.lightOak} />
-      {legs.map((b, i) => <Box key={i} b={b} m={w.lightOak} />)}
+      {legs.map((b, i) => <Cyl key={i} p={[(b[0] + b[1]) / 2, 0.355, (b[4] + b[5]) / 2]} r={0.022} rt={0.034} h={0.71} m={w.lightOak} />)}
       <Model id="dining_chair_02" pos={[TC[0], 0, z1 - 0.28]} rotY={0} />
       <Model id="dining_chair_02" pos={[TC[0], 0, z2 + 0.28]} rotY={Math.PI} />
       <Model id="ceramic_vase_03" pos={[TC[0] + 0.25, 0.75, zm - 0.05]} />
@@ -143,7 +143,7 @@ function DiningTable({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
   );
 }
 
-function PantryShelf({ w, m }: { w: Woods; m: Mats }) {
+export function PantryShelf({ w, m }: { w: Woods; m: Mats }) {
   const x1 = 0.66, x2 = 1.55, z1 = 0.02, z2 = 0.32, ys = [0.12, 0.5, 0.88, 1.25, 1.6, 1.95, 2.24];
   const frame: B6[] = [];
   for (const x of [x1, x2 - 0.045]) for (const z of [z1, z2 - 0.025]) frame.push([x, x + 0.045, 0, 2.26, z, z + 0.025]);
@@ -190,7 +190,35 @@ function PantryShelf({ w, m }: { w: Woods; m: Mats }) {
   );
 }
 
-function Uplighter({ x, z, on, m }: { x: number; z: number; on: boolean; m: Mats }) {
+/** Second IVAR (89 × 30 × 179) on the bathroom north wall: towels, baskets, toiletries. */
+export function BathIvar({ m }: { m: Mats }) {
+  const w = useWoods(m);
+  const [x1, x2, z1, z2, h] = [0.8, 1.69, 4.72, 5.02, 1.79], ys = [0.12, 0.5, 0.88, 1.25, 1.56];
+  const frame: B6[] = [];
+  for (const x of [x1, x2 - 0.045]) for (const z of [z1, z2 - 0.025]) frame.push([x, x + 0.045, 0, h, z, z + 0.025]);
+  for (const x of [x1, x2 - 0.045]) for (const y of [0.04, h - 0.08]) frame.push([x + 0.01, x + 0.035, y, y + 0.05, z1, z2]);
+  const items = useMemo<[B6, string][]>(() => [
+    ...stack(0.88, 1.2, 0.14, 4.76, 4.98, 4, 23, ['#e8e4dc', '#9fb7c7', '#e8e4dc', '#c9b6a0']),
+    ...stack(1.28, 1.6, 0.14, 4.76, 4.98, 3, 29, ['#3d585c', '#e8e4dc', '#3d585c']),
+    [[0.88, 1.22, 0.52, 0.72, 4.75, 4.99], '#b48d5e'], [[1.27, 1.61, 0.52, 0.72, 4.75, 4.99], '#b48d5e'],
+    ...stack(0.9, 1.3, 1.27, 4.76, 4.98, 2, 31, ['#e8e4dc', '#d9c4b0']),
+    [[0.88, 1.12, 1.58, 1.72, 4.76, 4.98], '#e9e5dc'],
+  ], []);
+  return (
+    <group>
+      {frame.map((b, i) => <Box key={i} b={b} m={w.pine} />)}
+      {ys.map((y) => <Box key={y} b={[x1 + 0.045, x2 - 0.045, y, y + 0.02, z1 + 0.005, z2 - 0.005]} m={w.pine} />)}
+      <ColorBoxes items={items} normalMap={m.sofa.normalMap} />
+      {/* rolled towels */}
+      {[0.95, 1.07, 1.19, 1.01, 1.13].map((x, i) => <Cyl key={i} p={[x, 0.96 + (i > 2 ? 0.1 : 0), 4.87]} r={0.055} h={0.22} rot={[Math.PI / 2, 0, 0]} m={col(i % 2 ? '#9fb7c7' : '#e8e4dc', 1)} />)}
+      {/* toiletries */}
+      {[[1.38, 0.14, '#2f5d62'], [1.46, 0.1, '#e8e1d5'], [1.54, 0.12, '#b46a4a']].map(([x, hh, c]) => <Cyl key={x as number} p={[x as number, 0.9 + (hh as number) / 2, 4.86]} r={0.03} h={hh as number} m={col(c as string, 0.3)} />)}
+      {[[1.4, 0.16, '#ffffff'], [1.5, 0.12, '#2a3a6a']].map(([x, hh, c]) => <Cyl key={x as number} p={[x as number, 1.27 + (hh as number) / 2, 4.87]} r={0.032} h={hh as number} m={col(c as string, 0.3)} />)}
+    </group>
+  );
+}
+
+export function Uplighter({ x, z, on, m }: { x: number; z: number; on: boolean; m: Mats }) {
   return (
     <group position={[x, 0, z]}>
       <Cyl p={[0, 0.01, 0]} r={0.14} h={0.02} m={m.steel} />
@@ -202,7 +230,7 @@ function Uplighter({ x, z, on, m }: { x: number; z: number; on: boolean; m: Mats
   );
 }
 
-function Desk({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
+export function Desk({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
   const [x1, x2, z1, z2, top] = [4.5, 6.1, 0.03, 0.83, 0.75];
   const screen = (t: THREE.Texture) => new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.25 });
   const screens = useMemo(() => [screen(C.screenVideo()), screen(C.screenCode()), screen(C.laptopScreen())], []);
@@ -232,6 +260,8 @@ function Desk({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
       {/* laptop, mat, mouse, lamp, camera */}
       <Box b={[4.85, 5.75, top, top + 0.003, 0.32, 0.72]} m={m.black} cast={false} />
       <RB p={[5.3, top + 0.01, 0.56]} s={[0.31, 0.012, 0.22]} r={0.004} m={col('#2a2a2e', 0.35, 0.8)} />
+      <ColorBoxes items={LAPTOP_KEYS} rough={0.5} />
+      <Box b={[5.25, 5.35, top + 0.016, top + 0.0165, 0.6, 0.655]} m={col('#3a3a3f', 0.25, 0.8)} cast={false} />
       <group position={[5.3, top + 0.016, 0.45]} rotation={[-0.32, 0, 0]}>
         <Box b={[-0.155, 0.155, 0, 0.205, -0.006, 0]} m={col('#2a2a2e', 0.35, 0.8)} />
         <mesh position={[0, 0.103, 0.001]} material={screens[2]}><planeGeometry args={[0.29, 0.185]} /></mesh>
@@ -248,17 +278,34 @@ function Desk({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
   );
 }
 
-function GamingChair({ p, rotY, w }: { p: V3; rotY: number; w: Woods }) {
+const LAPTOP_KEYS: [B6, string][] = (() => {
+  const out: [B6, string][] = [], y = 0.766, k = 0.0155, pitch = 0.0195;
+  for (let row = 0; row < 6; row++) for (let i = 0; i < 14; i++) {
+    const z = 0.468 + row * pitch, x = 5.163 + i * pitch, wide = row === 5 && i > 3 && i < 10;
+    if (row === 5 && i > 4 && i < 10) continue;
+    const x2 = wide ? x + 6 * pitch - 0.004 : x + (row === 0 ? k * 0.9 : k);
+    out.push([[x, x2, y, y + 0.002, z, z + (row === 0 ? 0.009 : k)], '#151517']);
+  }
+  return out;
+})();
+
+export function GamingChair({ p, rotY, w }: { p: V3; rotY: number; w: Woods }) {
   const fab = w.blackFabric, grey = w.greyFabric;
   return (
     <group position={p} rotation={[0, rotY, 0]}>
       {Array.from({ length: 5 }, (_, i) => (
         <group key={i} rotation={[0, (i / 5) * Math.PI * 2, 0]}>
           <Box b={[-0.025, 0.025, 0.06, 0.1, 0.02, 0.32]} m={w.blackMetal} />
-          <mesh position={[0, 0.03, 0.31]} material={m0}><sphereGeometry args={[0.03, 12, 8]} /></mesh>
+          <Cyl p={[0, 0.07, 0.31]} r={0.008} h={0.03} m={w.blackMetal} />
+          {[-0.012, 0.012].map((x) => <Cyl key={x} p={[x, 0.03, 0.325]} r={0.03} h={0.018} rot={[0, 0, Math.PI / 2]} m={m0} />)}
+          <Box b={[-0.004, 0.004, 0.035, 0.065, 0.3, 0.34]} m={w.blackMetal} />
         </group>
       ))}
-      <Cyl p={[0, 0.25, 0]} r={0.028} h={0.32} m={w.blackMetal} />
+      <Cyl p={[0, 0.1, 0]} r={0.06} rt={0.045} h={0.06} m={w.blackMetal} />
+      <Cyl p={[0, 0.22, 0]} r={0.032} h={0.2} m={w.blackMetal} />
+      <Cyl p={[0, 0.34, 0]} r={0.02} h={0.1} m={col('#8d9096', 0.25, 1)} />
+      <Box b={[-0.14, 0.14, 0.38, 0.42, -0.12, 0.16]} m={w.blackMetal} />
+      <Cyl p={[0.2, 0.39, 0.1]} r={0.008} h={0.12} rot={[0, 0, Math.PI / 2]} m={w.blackMetal} />
       <RB p={[0, 0.47, 0.02]} s={[0.52, 0.1, 0.5]} r={0.04} m={fab} />
       <RB p={[-0.22, 0.52, 0.02]} s={[0.07, 0.06, 0.48]} r={0.025} m={grey} />
       <RB p={[0.22, 0.52, 0.02]} s={[0.07, 0.06, 0.48]} r={0.025} m={grey} />
@@ -279,13 +326,15 @@ function GamingChair({ p, rotY, w }: { p: V3; rotY: number; w: Woods }) {
 }
 const m0 = new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.5 });
 
-function Armchair({ p, rotY, w, m }: { p: V3; rotY: number; w: Woods; m: Mats }) {
+export function Armchair({ p, rotY, w, m }: { p: V3; rotY: number; w: Woods; m: Mats }) {
   const f = w.greyFabric;
   return (
     <group position={p} rotation={[0, rotY, 0]}>
       {[[-0.33, -0.33], [0.33, -0.33], [-0.33, 0.33], [0.33, 0.33]].map(([x, z], i) => <Cyl key={i} p={[x, 0.05, z]} r={0.02} rt={0.025} h={0.1} m={w.walnut} />)}
       <RB p={[0, 0.25, 0]} s={[0.8, 0.3, 0.82]} r={0.05} m={f} />
       <RB p={[0, 0.45, 0.05]} s={[0.58, 0.13, 0.66]} r={0.05} m={f} />
+      {[0.514, 0.386].map((y) => <RB key={y} p={[0, y, 0.05]} s={[0.585, 0.008, 0.665]} r={0.004} m={col('#55575b', 1)} />)}
+      <RB p={[0, 0.66, -0.23]} s={[0.56, 0.4, 0.1]} r={0.05} m={f} rot={[-0.16, 0, 0]} />
       <RB p={[0, 0.66, -0.33]} s={[0.8, 0.56, 0.17]} r={0.07} m={f} rot={[-0.1, 0, 0]} />
       <RB p={[-0.345, 0.5, 0.02]} s={[0.12, 0.26, 0.78]} r={0.05} m={f} />
       <RB p={[0.345, 0.5, 0.02]} s={[0.12, 0.26, 0.78]} r={0.05} m={f} />
@@ -296,7 +345,7 @@ function Armchair({ p, rotY, w, m }: { p: V3; rotY: number; w: Woods; m: Mats })
   );
 }
 
-function Sideboard({ w, m }: { w: Woods; m: Mats }) {
+export function Sideboard({ w, m }: { w: Woods; m: Mats }) {
   const [x1, x2, z1, z2, T] = [3.2, 5.02, 3.18, 3.58, 0.8]; // 182 × 40 × 80
   const sw = (x2 - x1 - 0.04) / 4, e = [0, 1, 2, 3, 4].map((k) => x1 + 0.02 + k * sw);
   const knob = (x: number, y: number) => <mesh key={`${x}${y}`} position={[x, y, z1 - 0.02]} material={w.brass} castShadow><sphereGeometry args={[0.014, 16, 12]} /></mesh>;
@@ -310,6 +359,7 @@ function Sideboard({ w, m }: { w: Woods; m: Mats }) {
       <Box b={[x1, x2, 0.06, T - 0.035, z1, z2]} m={w.goldenOak} />
       <RB p={[(x1 + x2) / 2, T - 0.0175, (z1 + z2) / 2 - 0.01]} s={[x2 - x1 + 0.04, 0.035, z2 - z1 + 0.04]} r={0.014} m={w.goldenOak} />
       {[...fronts, ...drawers].map((b, i) => <Box key={i} b={b} m={w.goldenOak} />)}
+      {fronts.map((b, i) => <Box key={'p' + i} b={[b[0] + 0.05, b[1] - 0.05, b[2] + 0.06, b[3] - 0.06, z1 - 0.013, z1 - 0.008]} m={w.goldenOak} />)}
       {e.map((x) => <Cyl key={x} p={[x, 0.4, z1 - 0.005]} r={0.018} h={0.66} m={w.goldenOak} />)}
       {[knob(e[1] - 0.07, 0.65), knob(e[2] + 0.07, 0.65), knob(e[4] - 0.07, 0.65), ...drawers.map((b) => knob((e[1] + e[2]) / 2, (b[2] + b[3]) / 2))]}
       {/* things on top */}
@@ -334,7 +384,7 @@ function Sideboard({ w, m }: { w: Woods; m: Mats }) {
 }
 
 /** Tree bookshelf (140 cm): zig-zag V-shelves on a central spine, drawer box at the base. Faces local +z. */
-function TreeShelf({ p, rotY, w }: { p: V3; rotY: number; w: Woods }) {
+export function TreeShelf({ p, rotY, w }: { p: V3; rotY: number; w: Woods }) {
   const tiers = useMemo(() => {
     const r = rng(61), pal = ['#1f3d3a', '#e8e1d0', '#b8312f', '#2f4a7a', '#d9c8a0', '#2a2a2e', '#3f8a4a', '#8ab4c8', '#f2efe6', '#6a2d6a'];
     return Array.from({ length: 8 }, (_, i) => {
@@ -377,7 +427,7 @@ function Bat({ p, s = 1 }: { p: V3; s?: number }) {
   return <mesh geometry={geo} position={p} rotation={[0, Math.PI, 0]} scale={s} material={col('#121212', 0.7)} />;
 }
 
-function WallBoard({ w, m }: { w: Woods; m: Mats }) {
+export function WallBoard({ w, m }: { w: Woods; m: Mats }) {
   const z = 3.6, x1 = 3.15, x2 = 5.0; // 185 × 63
   const blossoms = useMemo(() => { const r = rng(5); return Array.from({ length: 26 }, (_, i) => [(i % 2 ? 1 : -1) * (0.02 + r() * 0.07), 1.95 + r() * 0.22, (r() - 0.5) * 0.03] as V3); }, []);
   return (
@@ -418,7 +468,7 @@ function WallBoard({ w, m }: { w: Woods; m: Mats }) {
   );
 }
 
-function Etagere({ w, m }: { w: Woods; m: Mats }) {
+export function Etagere({ w, m }: { w: Woods; m: Mats }) {
   const [x1, x2, z1, z2] = [6.06, 6.6, 3.2, 3.58];
   const clock = useMemo(() => new THREE.MeshStandardMaterial({ map: C.clockFace(), roughness: 0.4 }), []);
   return (
@@ -455,7 +505,7 @@ function Etagere({ w, m }: { w: Woods; m: Mats }) {
   );
 }
 
-function SpotLamp({ p, m, on }: { p: V3; m: Mats; on: boolean }) {
+export function SpotLamp({ p, m, on }: { p: V3; m: Mats; on: boolean }) {
   return (
     <group position={p}>
       <Cyl p={[0, 0.01, 0]} r={0.12} h={0.02} m={m.black} />
@@ -478,11 +528,11 @@ export function Living({ m, lightsOn }: { m: Mats; lightsOn: boolean }) {
       {/* IVAR (90 × 30) on the north wall, right beyond the fridge door's swing */}
       <group position={[0.56, 0, 0]}><PantryShelf w={w} m={m} /></group>
       <Uplighter x={3.58} z={0.22} on={lightsOn} m={m} />
-      {/* desk against the north wall, right in the corner by the loggia glazing */}
-      <group position={[0.6, 0, 0]}><Desk w={w} m={m} on={lightsOn} /></group>
-      <GamingChair p={[5.9, 0, 1.3]} rotY={Math.PI + 0.15} w={w} />
-      <Armchair p={[4.68, 0, 0.43]} rotY={0} w={w} m={m} />
+      {/* armchair in the north-east corner (where the desk was), turned towards the pole */}
+      <Armchair p={[6.17, 0, 0.53]} rotY={-0.35} w={w} m={m} />
       <Pole p={POLE} m={m} />
+      {/* standing mirror leaning against the north wall, facing the pole */}
+      <group position={[4.5, 0, 0.23]} rotation={[0, Math.PI / 2, 0]}><group position={[0.23 - W, 0, -5.78]}><StandingMirror w={w} m={m} room="Wohnen / Essen" /></group></group>
       {/* aubergine accent wall behind sideboard + wall board */}
       <Box b={[3.09, ZD_X1, 0, H, 3.597, 3.6]} m={w.purple} cast={false} />
       <Box b={[ZD_X1, ZD_X2, ZIMMER_DOOR.h, H, 3.597, 3.6]} m={w.purple} cast={false} />
@@ -498,7 +548,7 @@ export function Living({ m, lightsOn }: { m: Mats; lightsOn: boolean }) {
   );
 }
 const ZD_X1 = 5.1, ZD_X2 = 5.95; // Zimmer door opening in the purple wall
-export const POLE: V3 = [4.3, 0, 2.0]; // max. clearance (≈1.06 m to everything), found by grid search
+export const POLE: V3 = [4.5, 0, 1.85]; // max. clearance (≈1.30 m to everything), found by grid search
 
 /** Floor-to-ceiling dance pole (Ø 45 mm chrome); keep ~1 m free around it. */
 function Pole({ p, m }: { p: V3; m: Mats }) {
@@ -510,7 +560,7 @@ function Pole({ p, m }: { p: V3; m: Mats }) {
 }
 
 // ---- Bedroom -----------------------------------------------------------------------
-function Bed({ w, m }: { w: Woods; m: Mats }) {
+export function Bed({ w, m }: { w: Woods; m: Mats }) {
   const [x1, x2, zf, zh] = [5.99, 7.46, 4.49, D - 0.01]; // 140 × 200 mattress + frame
   const plaid = useMemo(() => { const t = C.plaid(); return new THREE.MeshStandardMaterial({ map: t, roughness: 1, normalMap: m.linen.normalMap }); }, [m]);
   const duvet = useMemo(() => { const x = m.linen.clone(); x.color = new THREE.Color('#5f717c'); return x; }, [m]);
@@ -535,17 +585,19 @@ function Bed({ w, m }: { w: Woods; m: Mats }) {
       <RB p={[6.62, 1.13, 6.62]} s={[0.22, 0.08, 0.08]} r={0.035} m={col('#5a5d60', 0.6)} />
       {/* mattress + bedding */}
       <RB p={[cx, 0.42, (zf + zh - 0.2) / 2]} s={[1.4, 0.22, 2.0]} r={0.05} m={m.linen} />
-      <RB p={[cx + 0.05, 0.575, 5.15]} s={[1.3, 0.1, 1.15]} r={0.05} m={duvet} rot={[0, 0.06, 0.02]} />
+      <RB p={[cx, 0.575, 5.15]} s={[1.46, 0.1, 1.15]} r={0.05} m={duvet} rot={[0, 0.02, 0]} />
+      {[-1, 1].map((sd) => <RB key={sd} p={[cx + sd * 0.725, 0.47, 5.15]} s={[0.05, 0.24, 1.13]} r={0.024} m={duvet} rot={[0, 0.02, sd * 0.06]} />)}
+      {[0.53, 0.31].map((y) => <RB key={y} p={[cx, y, (zf + zh - 0.2) / 2]} s={[1.405, 0.008, 2.005]} r={0.004} m={col('#d9d4ca', 1)} />)}
       <RB p={[cx + 0.3, 0.6, 5.95]} s={[0.75, 0.12, 0.5]} r={0.05} m={duvet} rot={[0.1, -0.3, 0]} />
       <RB p={[cx - 0.35, 0.6, 6.32]} s={[0.55, 0.11, 0.34]} r={0.05} m={col('#3d585c', 1)} />
-      <RB p={[cx + 0.25, 0.64, 6.3]} s={[0.7, 0.16, 0.45]} r={0.06} m={m.linen} rot={[0.15, -0.1, 0]} />
+      <RB p={[cx + 0.25, 0.64, 6.3]} s={[0.7, 0.16, 0.45]} r={0.075} m={m.linen} rot={[0.15, -0.1, 0]} />
       <RB p={[cx + 0.4, 0.7, 6.3]} s={[0.6, 0.15, 0.45]} r={0.06} m={plaid} rot={[0.35, -0.25, 0.05]} />
       <RB p={[cx - 0.15, 0.62, 4.85]} s={[0.5, 0.06, 0.4]} r={0.03} m={col('#c9b6a0', 1)} rot={[0, 0.5, 0.05]} />
     </group>
   );
 }
 
-function BedroomStuff({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
+export function BlackWardrobe({ w, m }: { w: Woods; m: Mats }) {
   const rackX1 = 4.42, rackX2 = 4.82, cx = (rackX1 + rackX2) / 2;
   const tubes = useMemo(() => {
     const out: B6[] = [], t = 0.02, posts = [3.8, 4.28, 5.08, 5.56];
@@ -558,7 +610,6 @@ function BedroomStuff({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
     ...hanging(cx, 3.82, 4.26, 1.7, 11, 0.6), ...hanging(cx, 4.3, 5.06, 1.7, 7, 0.95), ...hanging(cx, 5.1, 5.54, 1.7, 3, 1.0),
     ...stack(4.45, 4.79, 0.62, 3.85, 4.23, 5, 13), ...stack(4.45, 4.79, 0.27, 3.85, 4.23, 4, 17),
   ], []);
-  const dresserTop = useMemo(() => stack(4.45, 4.85, 0.785, 3.81, 4.21, 3, 19, ['#3a3a3e', '#9fb0b8', '#2c2c30']), []);
   return (
     <group>
       {/* black metal open wardrobe (176 × 180 × 40), built along local z, placed on the south wall facing north */}
@@ -571,11 +622,26 @@ function BedroomStuff({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
       {[0.17, 0.43].map((y) => <Box key={y} b={[rackX2 - 0.02, rackX2 - 0.005, y, y + 0.02, 4.63, 4.73]} m={w.brass} />)}
       <ColorBoxes items={clothes} normalMap={m.sofa.normalMap} />
       </group>
+    </group>
+  );
+}
+
+export function Dresser({ w, m }: { w: Woods; m: Mats }) {
+  const dresserTop = useMemo(() => stack(4.45, 4.85, 0.785, 3.81, 4.21, 3, 19, ['#3a3a3e', '#9fb0b8', '#2c2c30']), []);
+  return (
+    <group>
       {/* light-oak 3-drawer dresser in the corner next to the door */}
       <Box b={[4.42, 4.9, 0, 0.78, 3.705, 4.48]} m={w.lightOak} />
       {[[0.02, 0.27], [0.28, 0.52], [0.53, 0.77]].map(([a, b]) => <Box key={a} b={[4.9, 4.91, a, b, 3.715, 4.47]} m={w.lightOak} />)}
       <ColorBoxes items={dresserTop} normalMap={m.sofa.normalMap} />
       {[0, 1, 2, 3].map((i) => <Box key={i} b={[4.5 + i * 0.03, 4.84, 0.79 + i * 0.006, 0.794 + i * 0.006, 4.25 + i * 0.02, 4.27 + i * 0.02]} m={col(i % 2 ? '#e7c0b5' : '#bcd3e6', 0.6)} />)}
+    </group>
+  );
+}
+
+export function Nightstand({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
+  return (
+    <group>
       {/* nightstand + black lamp, right of the bed */}
       <group position={[0.4, 0, 0]}>
       <Box b={[5.5, 5.9, 0, 0.55, 6.32, 6.72]} m={w.lightOak} />
@@ -589,12 +655,19 @@ function BedroomStuff({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
         <mesh position={[0, -0.04, 0]} material={on ? m.lampOn : m.whiteMatt}><sphereGeometry args={[0.025, 12, 8]} /></mesh>
       </group>
       </group>
+    </group>
+  );
+}
+
+export function StandingMirror({ w, m, room = 'Zimmer' }: { w: Woods; m: Mats; room?: string }) {
+  return (
+    <group>
       {/* standing mirror leaning against the east wall */}
       <group position={[W - 0.23, 0, 5.78]} rotation={[0, Math.PI / 2, 0]}><group rotation={[0.14, 0, 0]}>
         {([[-0.22, -0.2, 0, 1.62], [0.2, 0.22, 0, 1.62], [-0.22, 0.22, 0, 0.02], [-0.22, 0.22, 1.6, 1.62]] as const).map(([a, b, y1, y2], i) => (
           <Box key={i} b={[a, b, y1, y2, 0, 0.02]} m={w.blackMetal} />
         ))}
-        <Mirror p={[0, 0.81, -0.001]} w={0.4} h={1.58} room="Zimmer" />
+        <Mirror p={[0, 0.81, -0.001]} w={0.4} h={1.58} room={room} />
         {[-0.08, 0.08].map((x) => <mesh key={x} position={[x, 1.7, 0.01]} material={w.blackMetal}><torusGeometry args={[0.07, 0.006, 8, 24, Math.PI]} /></mesh>)}
         {[-0.2, 0.2].map((x) => <mesh key={x} position={[x, 1.66, -0.02]} material={m.whiteMatt}><sphereGeometry args={[0.05, 16, 12]} /></mesh>)}
         {Array.from({ length: 9 }, (_, i) => (
@@ -603,6 +676,19 @@ function BedroomStuff({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
           </mesh>
         ))}
       </group></group>
+    </group>
+  );
+}
+
+function BedroomStuff({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
+  return (
+    <group>
+      {/* black steel shelf in the storage room, against its east wall, opening west */}
+      <group position={[-2.41, 0, 11.84]} rotation={[0, Math.PI / 2, 0]}><BlackWardrobe w={w} m={m} /></group>
+      {/* light-oak dresser (MALM-style) in the storage room, east wall below the black shelf, drawers facing west */}
+      <group position={[8.74, 0, 10.2]} rotation={[0, Math.PI, 0]}><Dresser w={w} m={m} /></group>
+      {/* nightstand on the open (east) side of the bed head */}
+      <Nightstand w={w} m={m} on={on} />
       {/* pictures: above the headboard and on the wall along the bed */}
       <Pic p={[5.15, 1.42, D]} w={1.0} h={0.7} tex={C.milkyWay()} rotY={Math.PI} frame={w.pine} depth={0.025} />
       <Pic p={[4.41, 1.15, 5.55]} w={0.4} h={0.75} tex={C.figure()} rotY={Math.PI / 2} depth={0.003} />
@@ -615,10 +701,14 @@ export function Bedroom({ m, lightsOn }: { m: Mats; lightsOn: boolean }) {
   const w = useWoods(m);
   return (
     <group>
+      {/* bed in the south-west corner, headboard on the south wall */}
       <group position={[-1.57, 0, 0]}><Bed w={w} m={m} /></group>
       <BedroomStuff w={w} m={m} on={lightsOn} />
       <Box b={[W - 0.13, W - 0.07, H - 0.03, H, 4.2, 5.7]} m={m.whiteMatt} />
       <WalnutRacks m={m} />
+      {/* desk against the south wall in the south-east corner, facing the wall; chair in front of it */}
+      <group position={[12.8, 0, D]} rotation={[0, Math.PI, 0]}><Desk w={w} m={m} on={lightsOn} /></group>
+      <GamingChair p={[7.5, 0, 5.45]} rotY={0.15} w={w} />
     </group>
   );
 }

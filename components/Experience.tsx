@@ -6,6 +6,7 @@ import { EffectComposer, N8AO, Bloom, ToneMapping, Vignette, SMAA } from '@react
 import { ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
 import { MaterialsProvider } from '@/lib/materials';
+import { H } from '@/lib/plan';
 import Apartment from './Apartment';
 import Furniture from './Furniture';
 import Player, { type Hud } from './Player';
@@ -22,15 +23,23 @@ function ShadowManager({ lightsOn }: { lightsOn: boolean }) {
   return null;
 }
 
+/** Roof off = clip everything above the ceiling line (dollhouse view). Global plane → works on batched meshes too. */
+const ROOF_CUT = [new THREE.Plane(new THREE.Vector3(0, -1, 0), H - 0.02)];
+function RoofClip({ off }: { off: boolean }) {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => { gl.clippingPlanes = off ? ROOF_CUT : []; }, [gl, off]);
+  return null;
+}
+
 function Sun() {
-  const [target] = useState(() => { const o = new THREE.Object3D(); o.position.set(4.6, 0, 2.6); return o; });
+  const [target] = useState(() => { const o = new THREE.Object3D(); o.position.set(-1.4, 0, 2.6); return o; });
   return (
     <>
       <primitive object={target} />
       <directionalLight
-        target={target} position={[4.6 + 15, 10.5, 2.6 + 6.5]} intensity={4.2} color="#fff0dc" castShadow
-        shadow-mapSize={[2048, 2048]} shadow-bias={-0.00015} shadow-normalBias={0.025}
-        shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8}
+        target={target} position={[-1.4 + 15, 10.5, 2.6 + 6.5]} intensity={4.2} color="#fff0dc" castShadow
+        shadow-mapSize={[3072, 3072]} shadow-bias={-0.00015} shadow-normalBias={0.025}
+        shadow-camera-left={-13} shadow-camera-right={13} shadow-camera-top={13} shadow-camera-bottom={-13}
         shadow-camera-near={1} shadow-camera-far={45}
       />
     </>
@@ -76,6 +85,7 @@ const PLAN_CROP = { x: 40, y: 40, w: 820, h: 760, scale: 0.3 };
 
 export default function Experience() {
   const [lightsOn, setLightsOn] = useState(true);
+  const [roofOff, setRoofOff] = useState(false);
   const [locked, setLocked] = useState(false);
   const [hud, setHud] = useState<Hud>({ room: '', area: '', door: '', fly: false });
   const [shot, setShot] = useState(false);
@@ -83,7 +93,7 @@ export default function Experience() {
 
   useEffect(() => {
     setShot(new URLSearchParams(location.search).has('shot'));
-    const k = (e: KeyboardEvent) => { if (e.code === 'KeyL') setLightsOn((v) => !v); };
+    const k = (e: KeyboardEvent) => { if (e.code === 'KeyL') setLightsOn((v) => !v); if (e.code === 'KeyR') setRoofOff((v) => !v); };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
   }, []);
@@ -98,12 +108,14 @@ export default function Experience() {
         <Scene lightsOn={lightsOn} />
         <Player onHud={setHud} onLock={setLocked} />
         <ShadowManager lightsOn={lightsOn} />
+        <RoofClip off={roofOff} />
       </Canvas>
 
       {!shot && (
         <>
           <Loader />
           {locked && <div className="crosshair" />}
+          <button className="roof-toggle" onClick={(e) => { setRoofOff((v) => !v); e.currentTarget.blur(); }}>{roofOff ? 'Dach einblenden' : 'Dach ausblenden'} <kbd>R</kbd></button>
           <div className={`hud ${locked ? '' : 'dim'}`}>
             <div className="room">{hud.room}</div>
             {hud.area && <div className="area">{hud.area}</div>}
@@ -131,6 +143,7 @@ export default function Experience() {
                   <li><kbd>F</kbd> fliegen an/aus</li>
                   <li><kbd>E</kbd> Tür / Fenster</li>
                   <li><kbd>L</kbd> Licht {lightsOn ? 'aus' : 'an'}</li>
+                  <li><kbd>R</kbd> Dach {roofOff ? 'ein' : 'aus'}</li>
                   <li><kbd>Esc</kbd> Pause</li>
                 </ul>
                 <p className="note">Grundriss maßstabsgetreu (1:100). Möblierung und Materialien frei interpretiert nach dem Ausstattungsstandard.</p>

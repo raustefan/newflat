@@ -2,8 +2,9 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { useMats, type Mats } from '@/lib/materials';
-import { Box, RB, Model, SwingDoor, ColorBoxes, type B6 } from './parts';
-import { Living, Bedroom } from './OurFurniture';
+import { FBox as Box, RB, Model, SwingDoor, type B6 } from './parts';
+import { Living, Bedroom, BathIvar } from './OurFurniture';
+import OldFlat from './OldFlat';
 import { H, D, W } from '@/lib/plan';
 
 type V3 = [number, number, number];
@@ -17,7 +18,7 @@ export const Cyl = ({ p, r, h, m, rt, seg = 32, rot }: { p: V3; r: number; h: nu
 const KT = 0.87; // worktop underside
 const KW = 0.91; // worktop top
 
-function Kitchen({ m }: { m: Mats }) {
+export function Kitchen({ m }: { m: Mats }) {
   const fronts: B6[] = [];
   const handles: B6[] = [];
   const g = 0.0015;
@@ -69,10 +70,10 @@ function Kitchen({ m }: { m: Mats }) {
       <Box b={[0.598, 0.6005, 0.77, 0.81, 1.3, 1.38]} m={m.lampOn} cast={false} />
       {[1.12, 1.2, 1.48, 1.56].map((z) => <Cyl key={z} p={[0.605, 0.79, z]} r={0.015} h={0.012} rot={[0, 0, Math.PI / 2]} m={m.steel} />)}
       {/* worktop with sink cut-out */}
-      <Box b={[0, 0.62, KT, KW, 0.62, 2.2]} m={m.worktop} />
-      <Box b={[0, 0.62, KT, KW, 2.65, 2.72]} m={m.worktop} />
-      <Box b={[0, 0.08, KT, KW, 2.2, 2.65]} m={m.worktop} />
-      <Box b={[0.5, 0.62, KT, KW, 2.2, 2.65]} m={m.worktop} />
+      <Box b={[0, 0.62, KT, KW, 0.62, 2.2]} m={m.worktop} r={0} />
+      <Box b={[0, 0.62, KT, KW, 2.65, 2.72]} m={m.worktop} r={0} />
+      <Box b={[0, 0.08, KT, KW, 2.2, 2.65]} m={m.worktop} r={0} />
+      <Box b={[0.5, 0.62, KT, KW, 2.2, 2.65]} m={m.worktop} r={0} />
       <Box b={[0, 0.58, 2.25, 2.27, 0, 0.62]} m={m.white} />
       {/* sink basin */}
       <Box b={[0.08, 0.5, 0.7, 0.71, 2.2, 2.65]} m={m.steel} />
@@ -176,12 +177,18 @@ function Bathroom({ m }: { m: Mats }) {
       {/* toilet-roll holder */}
       <Box b={[2.975, 2.99, 0.68, 0.73, 6.1, 6.14]} m={m.chrome} />
       <Cyl p={[2.93, 0.7, 6.24]} r={0.055} h={0.1} rot={[Math.PI / 2, 0, 0]} m={m.paper} />
-      {/* towel radiator + towel */}
-      <Box b={[0.03, 0.05, 0.3, 1.5, 4.92, 4.94]} m={m.white} />
-      <Box b={[0.03, 0.05, 0.3, 1.5, 5.44, 5.46]} m={m.white} />
-      {Array.from({ length: 14 }, (_, i) => <Box key={i} b={[0.03, 0.055, 0.36 + i * 0.08, 0.38 + i * 0.08, 4.94, 5.44]} m={m.white} />)}
-      <RB p={[0.075, 1.15, 5.19]} s={[0.035, 0.55, 0.42]} r={0.012} m={m.throw} />
-      <RB p={[0.075, 1.43, 5.19]} s={[0.06, 0.05, 0.42]} r={0.02} m={m.throw} />
+      {/* washing machine on the west wall next to the shower, front facing east (modelled facing north at z = 6.09, rotated) */}
+      <group position={[6.72, 0, 1.31]} rotation={[0, -Math.PI / 2, 0]}>
+        <RB p={[3.95, 0.425, 6.09 + 0.3]} s={[0.6, 0.85, 0.6]} r={0.02} m={m.white} />
+        <mesh position={[3.95, 0.45, 6.09 - 0.005]} material={m.chrome} castShadow><torusGeometry args={[0.16, 0.02, 16, 48]} /></mesh>
+        <mesh position={[3.95, 0.45, 6.09 - 0.01]} rotation={[0, Math.PI, 0]} material={m.blackGlass}><circleGeometry args={[0.15, 48]} /></mesh>
+        <Box b={[3.67, 4.23, 0.72, 0.82, 6.09 - 0.004, 6.09]} m={m.whiteMatt} cast={false} />
+        <Box b={[3.95, 4.07, 0.75, 0.79, 6.09 - 0.006, 6.09 - 0.004]} m={m.screen} cast={false} />
+        <Cyl p={[4.15, 0.77, 6.09 - 0.01]} r={0.025} h={0.02} rot={[Math.PI / 2, 0, 0]} m={m.steel} />
+        <Cyl p={[3.95, 0.97, 6.09 + 0.3]} r={0.2} rt={0.22} h={0.24} m={m.cardboard} />
+      </group>
+      {/* IVAR 179 on the north wall */}
+      <BathIvar m={m} />
       {/* bath mat */}
       <Box b={[0.95, 1.28, 0, 0.01, 5.7, 6.3]} m={m.linen} cast={false} />
     </group>
@@ -189,25 +196,9 @@ function Bathroom({ m }: { m: Mats }) {
 }
 
 // ---- Storage room + entrance -----------------------------------------------------
-const STORAGE_BOXES: [B6, string][] = ([[0.42, 3.95, 0.3, '#b48d5e'], [0.42, 4.4, 0.25, '#e9e5dc'], [0.82, 4.0, 0.28, '#b48d5e'],
-  [0.82, 4.75, 0.3, '#5b6670'], [1.22, 4.1, 0.25, '#e9e5dc'], [1.22, 5.3, 0.3, '#b48d5e'], [1.62, 4.5, 0.32, '#b48d5e'], [0.02, 5.4, 0.36, '#3d4f5a'],
-  [2.02, 4.2, 0.3, '#e9e5dc'], [2.02, 5.0, 0.28, '#b48d5e']] as [number, number, number, string][]).map(([y, z, h, c]) => [[3.98, 4.3, y + 0.02, y + 0.02 + h, z - 0.18, z + 0.18], c]);
-
 function Storage({ m }: { m: Mats }) {
-  const z = 6.09; // washing machine front (faces north)
   return (
     <group>
-      <RB p={[3.95, 0.425, z + 0.3]} s={[0.6, 0.85, 0.6]} r={0.02} m={m.white} />
-      <mesh position={[3.95, 0.45, z - 0.005]} material={m.chrome} castShadow><torusGeometry args={[0.16, 0.02, 16, 48]} /></mesh>
-      <mesh position={[3.95, 0.45, z - 0.01]} rotation={[0, Math.PI, 0]} material={m.blackGlass}><circleGeometry args={[0.15, 48]} /></mesh>
-      <Box b={[3.67, 4.23, 0.72, 0.82, z - 0.004, z]} m={m.whiteMatt} cast={false} />
-      <Box b={[3.95, 4.07, 0.75, 0.79, z - 0.006, z - 0.004]} m={m.screen} cast={false} />
-      <Cyl p={[4.15, 0.77, z - 0.01]} r={0.025} h={0.02} rot={[Math.PI / 2, 0, 0]} m={m.steel} />
-      <Cyl p={[3.95, 0.97, z + 0.3]} r={0.2} rt={0.22} h={0.24} m={m.cardboard} />
-      {/* shelving */}
-      {[3.95, 4.31].flatMap((x) => [3.74, 5.88].map((z) => <Box key={`${x}${z}`} b={[x, x + 0.02, 0, 2.1, z, z + 0.02]} m={m.anthracite} />))}
-      {[0.4, 0.8, 1.2, 1.6, 2.0].map((y) => <Box key={y} b={[3.95, 4.33, y, y + 0.02, 3.74, 5.9]} m={m.white} />)}
-      <ColorBoxes items={STORAGE_BOXES} rough={0.95} />
       {/* distribution board */}
       <Box b={[3.25, 3.85, 1.3, 2.1, 3.7, 3.715]} m={m.white} />
       <Box b={[3.27, 3.83, 1.32, 2.08, 3.715, 3.717]} m={m.whiteMatt} cast={false} />
@@ -240,9 +231,41 @@ function CoatNiche({ m }: { m: Mats }) {
         </group>
       ))}
       <RB p={[1.0, 1.25, z + 0.07]} s={[0.05, 0.75, 0.03]} r={0.015} m={m.mustard} />
-      {[[0.3, 0], [0.42, 0], [0.75, 0.2], [0.87, 0.2], [1.12, -0.1]].map(([x, r], i) => (
-        <RB key={i} p={[x, 0.05, 3.2]} s={[0.1, 0.1, 0.28]} r={0.035} m={i < 2 ? m.anthracite : i < 4 ? m.whiteMatt : m.terracotta} rot={[0, r, 0]} />
+    </group>
+  );
+}
+
+/** Pair of shoes, toes pointing out of the shelf (+z). */
+function Shoes({ x, y, z, c, sole, m, boot = false }: { x: number; y: number; z: number; c: THREE.Material; sole: THREE.Material; m: Mats; boot?: boolean }) {
+  return (
+    <>
+      {[-0.055, 0.055].map((dx) => (
+        <group key={dx} position={[x + dx, y, z]}>
+          <RB p={[0, 0.012, 0]} s={[0.095, 0.024, 0.28]} r={0.01} m={sole} />
+          <RB p={[0, 0.05, 0.03]} s={[0.088, 0.06, 0.2]} r={0.03} m={c} />
+          <RB p={[0, boot ? 0.13 : 0.065, -0.08]} s={[0.085, boot ? 0.2 : 0.075, 0.1]} r={0.03} m={c} />
+          <Box b={[-0.03, 0.03, 0.08, 0.083, -0.04, 0.06]} m={m.linen} cast={false} />
+        </group>
       ))}
+    </>
+  );
+}
+
+/** Open 3-tier oak shoe rack under the coats (inside the niche, against the L-wall). */
+function ShoeRack({ m }: { m: Mats }) {
+  const [x1, x2, z1, z2] = [0.1, 1.36, 2.83, 3.13], ys = [0.04, 0.2, 0.36];
+  const sole = m.black;
+  const pairs: [number, number, THREE.Material, boolean?][] = [
+    [0.27, ys[0], m.anthracite, true], [0.55, ys[0], m.terracotta], [0.85, ys[0], m.whiteMatt], [1.15, ys[0], m.anthracite],
+    [0.3, ys[1], m.whiteMatt], [0.62, ys[1], m.mustard], [0.95, ys[1], m.black],
+    [0.4, ys[2], m.sage], [0.8, ys[2], m.whiteMatt],
+  ];
+  return (
+    <group>
+      {[x1, x2 - 0.018].map((x) => <Box key={x} b={[x, x + 0.018, 0, ys[2] + 0.018, z1, z2]} m={m.oak} />)}
+      {ys.map((y) => <Box key={y} b={[x1 + 0.018, x2 - 0.018, y, y + 0.018, z1 + 0.01, z2]} m={m.oak} />)}
+      <Box b={[x1 + 0.018, x2 - 0.018, 0.0, 0.04, z2 - 0.018, z2]} m={m.oak} />
+      {pairs.map(([x, y, c, boot], i) => <Shoes key={i} x={x} y={y + 0.018} z={(z1 + z2) / 2} c={c} sole={sole} m={m} boot={boot} />)}
     </group>
   );
 }
@@ -250,13 +273,7 @@ function CoatNiche({ m }: { m: Mats }) {
 function Entrance({ m }: { m: Mats }) {
   return (
     <group>
-      <Box b={[0.8, 1.6, 0.42, 0.45, 4.25, 4.6]} m={m.oak} />
-      <Box b={[0.82, 0.85, 0, 0.42, 4.27, 4.58]} m={m.oak} />
-      <Box b={[1.55, 1.58, 0, 0.42, 4.27, 4.58]} m={m.oak} />
-      <Box b={[0.82, 1.58, 0.12, 0.14, 4.27, 4.58]} m={m.oak} />
-      <RB p={[1.0, 0.185, 4.42]} s={[0.1, 0.09, 0.27]} r={0.03} m={m.anthracite} />
-      <RB p={[1.12, 0.185, 4.42]} s={[0.1, 0.09, 0.27]} r={0.03} m={m.anthracite} />
-      <RB p={[1.35, 0.04, 4.15]} s={[0.1, 0.08, 0.28]} r={0.03} m={m.terracotta} rot={[0, 0.3, 0]} />
+      <ShoeRack m={m} />
       <CoatNiche m={m} />
     </group>
   );
@@ -272,6 +289,7 @@ export default function Furniture({ lightsOn }: { lightsOn: boolean }) {
       <Bathroom m={m} />
       <Storage m={m} />
       <Entrance m={m} />
+      <OldFlat m={m} lightsOn={lightsOn} />
       <Model id="potted_plant_02" pos={[8.05, -0.02, 0.27]} scale={1.1} />
     </group>
   );

@@ -2,6 +2,7 @@
 import { createContext, useContext, useMemo } from 'react';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 // All box geometry carries world-space UVs in metres, so `size` = real-world tile size.
 function prep(t: THREE.Texture, size: number, srgb = false, rot = 0) {
@@ -201,16 +202,16 @@ export function MaterialsProvider({ children }: { children: React.ReactNode }) {
   return <Ctx.Provider value={useMaterialSet()}>{children}</Ctx.Provider>;
 }
 
-/** Box geometry with world-space planar UVs (metres) so textures line up across pieces. */
-export function worldBox(x1: number, x2: number, y1: number, y2: number, z1: number, z2: number) {
-  const g = new THREE.BoxGeometry(x2 - x1, y2 - y1, z2 - z1);
+/** Box geometry with world-space planar UVs (metres) so textures line up across pieces. `r` > 0 = rounded edges. */
+export function worldBox(x1: number, x2: number, y1: number, y2: number, z1: number, z2: number, r = 0) {
+  const g = r > 0 ? new RoundedBoxGeometry(x2 - x1, y2 - y1, z2 - z1, 2, r) : new THREE.BoxGeometry(x2 - x1, y2 - y1, z2 - z1);
   const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
   const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, cz = (z1 + z2) / 2;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i) + cx, y = pos.getY(i) + cy, z = pos.getZ(i) + cz;
-    const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i));
-    if (nx > 0.5) uv.setXY(i, z, y);
-    else if (ny > 0.5) uv.setXY(i, x, z);
+    const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+    if (nx >= ny && nx >= nz) uv.setXY(i, z, y);
+    else if (ny >= nz) uv.setXY(i, x, z);
     else uv.setXY(i, x, y);
   }
   return g;
