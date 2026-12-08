@@ -24,6 +24,7 @@ function useWoods(m: Mats) {
       pine: tint(new THREE.Color(1.2, 1.12, 1.0)),
       lightOak: tint(new THREE.Color(1.1, 1.0, 0.85)),
       goldenOak: tint(new THREE.Color(1.05, 0.82, 0.55), 0.45),
+      bamboo: tint(new THREE.Color(1.15, 0.95, 0.62), 0.5),
       walnut: tint(new THREE.Color(0.55, 0.36, 0.25)),
       mahogany: tint(new THREE.Color(0.48, 0.27, 0.19), 0.62),
       darkWood: tint(new THREE.Color(0.36, 0.27, 0.22), 0.7),
@@ -497,7 +498,7 @@ export function Living({ m, lightsOn }: { m: Mats; lightsOn: boolean }) {
   );
 }
 const ZD_X1 = 5.1, ZD_X2 = 5.95; // Zimmer door opening in the purple wall
-export const POLE: V3 = [4.4, 0, 2.1]; // max. clearance (≈1.06 m to everything), found by grid search
+export const POLE: V3 = [4.3, 0, 2.0]; // max. clearance (≈1.06 m to everything), found by grid search
 
 /** Floor-to-ceiling dance pole (Ø 45 mm chrome); keep ~1 m free around it. */
 function Pole({ p, m }: { p: V3; m: Mats }) {
@@ -622,35 +623,45 @@ export function Bedroom({ m, lightsOn }: { m: Mats; lightsOn: boolean }) {
   );
 }
 
-// ---- Walnut clothes racks (walk-in closet in the storage room) --------------------
+// ---- Bamboo clothes racks (bedroom north wall) ----------------------------------
+/** Leaning A-frame: 39 cm deep at the floor, 18 cm at the top (160 cm). Back = local x2 (wall side). */
 export function WalnutRacks({ m }: { m: Mats }) {
   const w = useWoods(m);
-  const [x1, x2] = [3.88, 4.32], cx = (x1 + x2) / 2;
+  const x2 = 4.32, Ht = 1.6, d = (y: number) => 0.39 - 0.21 * y / Ht, fx = (y: number) => x2 - d(y);
+  const lean = Math.atan2(0.21, Ht), len = Math.hypot(0.21, Ht);
   const units: [number, number][] = [[3.76, 4.54], [4.88, 5.66]]; // 190 × 160 overall
   const parts = useMemo(() => {
     const out: B6[] = [];
-    const posts = (a: number, b: number, h: number) => { for (const z of [a, b - 0.03]) for (const x of [x1, x2 - 0.03]) out.push([x, x + 0.03, 0, h, z, z + 0.03]); };
+    const posts = (a: number, b: number) => { for (const z of [a, b - 0.03]) out.push([x2 - 0.03, x2, 0, Ht, z, z + 0.03]); };
+    const rail = (y: number, a: number, b: number) => out.push([fx(y + 0.02), x2, y, y + 0.02, a, b]);
     for (const [a, b] of units) {
-      posts(a, b, 1.6);
-      out.push([x1, x2, 1.5, 1.52, a, b]);
-      for (let i = 0; i < 4; i++) out.push([x1 + 0.03 + i * 0.1, x1 + 0.1 + i * 0.1, 0.12, 0.14, a + 0.03, b - 0.03]);
-      for (const x of [x1, x2 - 0.03]) out.push([x, x + 0.03, 1.55, 1.6, a, b]);
+      posts(a, b);
+      rail(1.5, a, b);
+      for (let i = 0; i < 4; i++) { const x = fx(0.14) + 0.01 + i * 0.09; out.push([x, x + 0.06, 0.12, 0.14, a + 0.03, b - 0.03]); }
+      for (const z of [a, b - 0.03]) out.push([fx(Ht), x2, 1.55, Ht, z, z + 0.03]);
     }
-    posts(4.54, 4.88, 1.6);
-    for (const y of [0.15, 0.45, 0.75, 1.05, 1.32, 1.58]) out.push([x1, x2, y, y + 0.02, 4.54, 4.88]);
+    posts(4.54, 4.88);
+    for (const y of [0.15, 0.45, 0.75, 1.05, 1.32, 1.58]) rail(y, 4.54, 4.88);
     return out;
   }, []);
+  const frontZ = [...units.flatMap(([a, b]) => [a, b - 0.03]), 4.54, 4.85];
+  const rodX = x2 - d(1.34) / 2;
   const clothes = useMemo(() => [
-    ...hanging(cx, units[0][0], units[0][1], 1.34, 23, 0.9, ['#1c1c1e', '#e8e4dc', '#9fb7c7', '#d9c4b0', '#3d4a3a', '#2a2a2e', '#f2efe9']),
-    ...hanging(cx, units[1][0], units[1][1], 1.34, 29, 0.95, ['#e8e4dc', '#8a8f9a', '#1c1c1e', '#7a2f2f', '#2f3b5a', '#cfd6dc', '#b23a2e']),
-    ...stack(3.92, 4.28, 1.52, 3.82, 4.15, 5, 31), ...stack(3.92, 4.28, 1.52, 4.2, 4.5, 3, 37),
-    ...stack(3.92, 4.28, 1.52, 4.93, 5.28, 4, 41, ['#8fb0d0', '#6b8fb0', '#c9a56b', '#3a3a3a']), ...stack(3.92, 4.28, 1.52, 5.3, 5.62, 3, 43),
-    ...[0.17, 0.47, 0.77].map((y, i) => [[3.95, 4.25, y, y + 0.1, 4.58, 4.84], ['#2a2522', '#d9d4ca', '#5a4636'][i]] as [B6, string]),
+    ...hanging(rodX, units[0][0], units[0][1], 1.34, 23, 0.9, ['#1c1c1e', '#e8e4dc', '#9fb7c7', '#d9c4b0', '#3d4a3a', '#2a2a2e', '#f2efe9']),
+    ...hanging(rodX, units[1][0], units[1][1], 1.34, 29, 0.95, ['#e8e4dc', '#8a8f9a', '#1c1c1e', '#7a2f2f', '#2f3b5a', '#cfd6dc', '#b23a2e']),
+    ...stack(fx(1.52) + 0.01, x2 - 0.01, 1.52, 3.82, 4.15, 5, 31), ...stack(fx(1.52) + 0.01, x2 - 0.01, 1.52, 4.2, 4.5, 3, 37),
+    ...stack(fx(1.52) + 0.01, x2 - 0.01, 1.52, 4.93, 5.28, 4, 41, ['#8fb0d0', '#6b8fb0', '#c9a56b', '#3a3a3a']), ...stack(fx(1.52) + 0.01, x2 - 0.01, 1.52, 5.3, 5.62, 3, 43),
+    ...[0.17, 0.47, 0.77].map((y, i) => [[fx(y + 0.1) + 0.02, x2 - 0.03, y, y + 0.1, 4.58, 4.84], ['#2a2522', '#d9d4ca', '#5a4636'][i]] as [B6, string]),
   ], []);
   return (
     <group position={[2.63, 0, 8.03]} rotation={[0, Math.PI / 2, 0]}>
-      {parts.map((b, i) => <Box key={i} b={b} m={w.walnut} />)}
-      {units.map(([a, b]) => <Cyl key={a} p={[cx, 1.34, (a + b) / 2]} r={0.013} h={b - a - 0.06} rot={[Math.PI / 2, 0, 0]} m={w.walnut} />)}
+      {parts.map((b, i) => <Box key={i} b={b} m={w.bamboo} />)}
+      {frontZ.map((z) => (
+        <group key={z} position={[fx(0), 0, z]} rotation={[0, 0, -lean]}>
+          <Box b={[0, 0.03, 0, len, 0, 0.03]} m={w.bamboo} />
+        </group>
+      ))}
+      {units.map(([a, b]) => <Cyl key={a} p={[rodX, 1.34, (a + b) / 2]} r={0.013} h={b - a - 0.06} rot={[Math.PI / 2, 0, 0]} m={w.bamboo} />)}
       <ColorBoxes items={clothes} normalMap={m.sofa.normalMap} />
     </group>
   );

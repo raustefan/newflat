@@ -59,6 +59,7 @@ export const LOGGIA_OPEN = { z1: 0.45, z2: 3.25, h: 2.4 };
 export const ZI_WINDOW = { z1: 4.32, z2: 5.44, h: 2.3 };
 export const GLASS_X = 6.75; // living ↔ loggia glazing line
 export const GLASS_POSTS = [0, 1.03, 1.87, 2.68, 3.6];
+export const ZI_LOGGIA_WIN = { x1: 6.85, x2: 8.2, posts: [6.85, 7.525, 8.2] }; // fixed glazing bedroom → loggia
 export const LOGGIA_DOOR = { z1: 1.87, z2: 2.68 };
 
 export const FLOORS = [-4, -3, -2, -1, 0].map((f) => f * FLOOR); // 4. OG = top floor
@@ -97,7 +98,7 @@ export const BOXES: BoxDef[] = [
   ...wall(0, 2.99, 4.6, 4.7, 'plaster', [{ a: BAD_DOOR.x1, b: BAD_DOOR.x2, y1: 0, y2: BAD_DOOR.h }]),
   ...wall(2.99, 3.09, 3.6, D, 'plaster', [{ a: ABST_DOOR.z1, b: ABST_DOOR.z2, y1: 0, y2: ABST_DOOR.h }]),
   ...wall(2.99, GLASS_X - 0.05, 3.6, 3.7, 'plaster', [{ a: ZIMMER_DOOR.x1, b: ZIMMER_DOOR.x2, y1: 0, y2: ZIMMER_DOOR.h }]),
-  ...wall(GLASS_X - 0.05, W, 3.48, 3.7, ['plaster', 'plaster', 'plaster', 'plaster', 'plaster', 'ext']),
+  ...wall(GLASS_X - 0.05, W, 3.48, 3.7, ['plaster', 'plaster', 'plaster', 'plaster', 'plaster', 'ext'], [{ a: ZI_LOGGIA_WIN.x1, b: ZI_LOGGIA_WIN.x2, y1: 0, y2: 2.4 }]),
   ...wall(4.33, 4.41, 3.7, D, 'plaster'),
   // L-shaped coat wall between kitchen and entrance (≈10 cm drywall)
   ...wall(0, 1.52, 2.72, 2.82, 'plaster'),
@@ -134,15 +135,18 @@ export const COLLIDERS: AABB[] = [
   [GLASS_X - 0.05, GLASS_X + 0.05, 0, LOGGIA_DOOR.z1], // fixed glazing
   [GLASS_X - 0.05, GLASS_X + 0.05, LOGGIA_DOOR.z2, 3.6],
   [W - 0.05, W + 0.3, ZI_WINDOW.z1, ZI_WINDOW.z2], // french balcony
+  [ZI_LOGGIA_WIN.x1, ZI_LOGGIA_WIN.x2, 3.54, 3.64], // fixed glazing bedroom ↔ loggia
   // furniture
   [0, 0.63, 0, 2.72], // kitchen run
   [1.2, 2.14, 0, 0.36], // IVAR pantry shelf (north wall, beyond the fridge door swing)
   [3.44, 3.72, 0.08, 0.36], // floor uplighter
-  [1.6, 3.48, 0, 1.62], // dining table (turned 90°, against the north wall next to the IVAR) + 2 chairs
+  [2.14, 2.94, 0.02, 1.62], // dining table 80×160, turned 90°, against the north wall
+  [1.64, 2.12, 0.58, 1.06], // dining chair west
+  [2.96, 3.44, 0.58, 1.06], // dining chair east
   [5.1, 6.7, 0, 0.86], // desk (north wall, window corner)
   [5.55, 6.25, 0.95, 1.65], // gaming chair
   [4.26, 5.1, 0, 0.86], // armchair
-  [4.35, 4.45, 2.05, 2.15], // dance pole
+  [4.25, 4.35, 1.95, 2.05], // dance pole
   [2.95, 3.2, 3.2, 3.45], // spot floor lamp
   [6.08, 6.52, 3.34, 3.6], // tree bookshelf
   [3.18, 5.04, 3.15, 3.6], // sideboard 182×40
@@ -154,7 +158,7 @@ export const COLLIDERS: AABB[] = [
   [7.95, 8.3, 5.53, 6.03], // standing mirror (east wall)
   [6.3, 8.1, 6.3, D], // black clothes rack 176×40 (south wall)
   [4.41, 4.92, 3.7, 4.48], // dresser
-  [6.37, 8.3, 3.7, 4.18], // walnut clothes racks 190 (north wall)
+  [6.37, 8.3, 3.7, 4.1], // bamboo clothes racks 190, leaning: 39 cm deep at the floor (north wall)
   [0, 0.92, 5.57, 5.63], // shower glass
   [1.3, 1.96, 6.05, D], // washbasin
   [2.36, 2.8, 5.95, D], // wc

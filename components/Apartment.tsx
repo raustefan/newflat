@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { useMats, worldBox, type Mats } from '@/lib/materials';
 import { Box, SwingDoor, SlideDoor, Mirror, type B6 } from './parts';
 import {
-  BOXES, H, W, D, GLASS_X, GLASS_POSTS, LOGGIA_DOOR, LOGGIA_OPEN, ZI_WINDOW, ENTRANCE, BAD_DOOR, ABST_DOOR, ZIMMER_DOOR,
+  BOXES, H, W, D, GLASS_X, GLASS_POSTS, LOGGIA_DOOR, LOGGIA_OPEN, ZI_LOGGIA_WIN, ZI_WINDOW, ENTRANCE, BAD_DOOR, ABST_DOOR, ZIMMER_DOOR,
   OWN_COLS, OPP_COLS, OPP_X, FLOORS, FLOOR, GROUND_Y, roomAt, type BoxDef, type MatKey,
 } from '@/lib/plan';
 
@@ -186,6 +186,33 @@ function LoggiaGlazing({ m }: { m: Mats }) {
       <SwingDoor label="Loggiatür" hinge={[x, LOGGIA_DOOR.z2 - pw]} angle0={Math.PI} sweep={Math.PI / 2 * 0.96} width={LOGGIA_DOOR.z2 - LOGGIA_DOOR.z1 - 2 * pw - 0.004} thick={0.08}>
         <GlassLeaf w={LOGGIA_DOOR.z2 - LOGGIA_DOOR.z1 - 2 * pw - 0.004} h={2.32} y0={0.065} m={m} />
       </SwingDoor>
+    </>
+  );
+}
+
+/** Fixed (non-opening) glazing between bedroom and loggia, same profile as the living-room front. */
+function BedroomLoggiaGlazing({ m }: { m: Mats }) {
+  const z = 3.59, pw = 0.035, { x1, x2, posts } = ZI_LOGGIA_WIN;
+  return (
+    <>
+      {[[0, 0.06], [2.36, 2.4]].map(([y1, y2]) => (
+        <group key={y1}>
+          <Box b={[x1, x2, y1, y2, z, z + 0.05]} m={m.oak} />
+          <Box b={[x1, x2, y1, y2, z - 0.05, z]} m={m.anthracite} />
+        </group>
+      ))}
+      {posts.map((x) => {
+        const a = Math.max(x1, x - pw), b = Math.min(x2, x + pw);
+        return (
+          <group key={x}>
+            <Box b={[a, b, 0.06, 2.36, z, z + 0.05]} m={m.oak} />
+            <Box b={[a, b, 0.06, 2.36, z - 0.05, z]} m={m.anthracite} />
+          </group>
+        );
+      })}
+      {posts.slice(1).map((b, i) => (
+        <Box key={i} b={[posts[i] + pw, b - pw, 0.06, 2.36, z - 0.006, z + 0.006]} m={m.glass} cast={false} receive={false} />
+      ))}
     </>
   );
 }
@@ -377,6 +404,7 @@ export default function Apartment({ lightsOn }: { lightsOn: boolean }) {
       <Skirting m={m} />
       <Facades m={m} />
       <LoggiaGlazing m={m} />
+      <BedroomLoggiaGlazing m={m} />
       <LoggiaRailing m={m} />
       <ZimmerWindow m={m} />
       <FrontDoor m={m} />
