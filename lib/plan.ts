@@ -139,21 +139,21 @@ export const COLLIDERS: AABB[] = [
   [1.2, 2.14, 0, 0.36], // IVAR pantry shelf (north wall, beyond the fridge door swing)
   [3.44, 3.72, 0.08, 0.36], // floor uplighter
   [1.6, 3.48, 0, 1.62], // dining table (turned 90°, against the north wall next to the IVAR) + 2 chairs
-  [4.9, 6.5, 0, 0.86], // desk (north wall, window corner)
-  [5.35, 6.05, 0.95, 1.65], // gaming chair
-  [3.75, 4.68, 0.08, 1.02], // armchair
+  [5.1, 6.7, 0, 0.86], // desk (north wall, window corner)
+  [5.55, 6.25, 0.95, 1.65], // gaming chair
+  [4.26, 5.1, 0, 0.86], // armchair
   [4.35, 4.45, 2.05, 2.15], // dance pole
   [2.95, 3.2, 3.2, 3.45], // spot floor lamp
-  [1.52, 1.78, 2.78, 3.46], // tree bookshelf
+  [6.08, 6.52, 3.34, 3.6], // tree bookshelf
   [3.18, 5.04, 3.15, 3.6], // sideboard 182×40
-  [6.03, 6.62, 3.18, 3.6], // étagère
+  [1.53, 1.93, 2.84, 3.4], // étagère
   [0, 1.42, 2.82, 3.1], // coats
   [0.8, 1.6, 4.25, 4.6], // shoe bench
   [4.41, 5.9, 4.48, D], // bed 140×200 against the west wall
   [5.88, 6.32, 6.3, D], // nightstand
-  [7.95, 8.3, 5.72, 6.22], // standing mirror (east wall)
+  [7.95, 8.3, 5.53, 6.03], // standing mirror (east wall)
   [6.3, 8.1, 6.3, D], // black clothes rack 176×40 (south wall)
-  [4.41, 4.92, 3.7, 4.53], // dresser
+  [4.41, 4.92, 3.7, 4.48], // dresser
   [6.37, 8.3, 3.7, 4.18], // walnut clothes racks 190 (north wall)
   [0, 0.92, 5.57, 5.63], // shower glass
   [1.3, 1.96, 6.05, D], // washbasin

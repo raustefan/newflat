@@ -191,6 +191,7 @@ export function Batched({ version, children }: { version: unknown; children: Rea
       const m = o as THREE.Mesh;
       if (m.isMesh && !(m as unknown as { isReflector?: boolean }).isReflector && o.children.length === 0) {
         const g = m.geometry, rel = inv.clone().multiply(m.matrixWorld);
+        if (rel.determinant() < 0) return; // mirrored: merging would flip winding → keep as normal mesh
         // multi-material meshes (walls) are split per material group
         const parts: [THREE.Material, THREE.BufferGeometry][] = [];
         if (Array.isArray(m.material)) {

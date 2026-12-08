@@ -120,23 +120,6 @@ export function Frame({ p, w, h, rotY = 0, tex, m }: { p: V3; w: number; h: numb
   );
 }
 
-/** Sheer linen curtain hanging from the ceiling track, gathered into soft folds. */
-export function Curtain({ x, z1, z2, m }: { x: number; z1: number; z2: number; m: Mats }) {
-  const geo = useMemo(() => {
-    const w = z2 - z1, h = H - 0.06, folds = Math.round(w / 0.09);
-    const g = new THREE.PlaneGeometry(w, h, folds * 8, 24);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const u = (p.getX(i) + w / 2) / w, v = (p.getY(i) + h / 2) / h;
-      const a = u * folds * Math.PI * 2;
-      p.setZ(i, (Math.sin(a + 0.9 * Math.sin(u * 5.3)) * 0.024 + Math.sin(a * 0.43 + 1.3) * 0.014) * (0.7 + 0.3 * v) + Math.sin(u * 7.3 + v * 2) * 0.006);
-    }
-    g.computeVertexNormals();
-    return g;
-  }, [z1, z2]);
-  return <mesh geometry={geo} material={m.curtain} position={[x, (H - 0.06) / 2 + 0.01, (z1 + z2) / 2]} rotation={[0, Math.PI / 2, 0]} castShadow receiveShadow />;
-}
-
 // ---- Bathroom --------------------------------------------------------------------
 function Bathroom({ m }: { m: Mats }) {
   const hose = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([

@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import { artCanvas, type Mats } from '@/lib/materials';
 import * as C from '@/lib/canvases';
 import { Box, RB, Model, Mirror, ColorBoxes, type B6 } from './parts';
-import { Cyl, Curtain, Frame } from './Furniture';
-import { H, D, W } from '@/lib/plan';
+import { Cyl, Frame } from './Furniture';
+import { H, D, W, ZIMMER_DOOR } from '@/lib/plan';
 
 type V3 = [number, number, number];
 const matCache = new Map<string, THREE.MeshStandardMaterial>();
@@ -478,21 +478,21 @@ export function Living({ m, lightsOn }: { m: Mats; lightsOn: boolean }) {
       <group position={[0.56, 0, 0]}><PantryShelf w={w} m={m} /></group>
       <Uplighter x={3.58} z={0.22} on={lightsOn} m={m} />
       {/* desk against the north wall, right in the corner by the loggia glazing */}
-      <group position={[0.4, 0, 0]}><Desk w={w} m={m} on={lightsOn} /></group>
-      <GamingChair p={[5.7, 0, 1.3]} rotY={Math.PI + 0.15} w={w} />
-      <Armchair p={[4.21, 0, 0.55]} rotY={0.5} w={w} m={m} />
+      <group position={[0.6, 0, 0]}><Desk w={w} m={m} on={lightsOn} /></group>
+      <GamingChair p={[5.9, 0, 1.3]} rotY={Math.PI + 0.15} w={w} />
+      <Armchair p={[4.68, 0, 0.43]} rotY={0} w={w} m={m} />
       <Pole p={POLE} m={m} />
       {/* aubergine accent wall behind sideboard + wall board */}
       <Box b={[3.09, ZD_X1, 0, H, 3.597, 3.6]} m={w.purple} cast={false} />
+      <Box b={[ZD_X1, ZD_X2, ZIMMER_DOOR.h, H, 3.597, 3.6]} m={w.purple} cast={false} />
       <Box b={[ZD_X2, 6.7, 0, H, 3.597, 3.6]} m={w.purple} cast={false} />
+      <Box b={[0, 6.7, 0, H, 0, 0.003]} m={w.purple} cast={false} />
       <Sideboard w={w} m={m} />
       <WallBoard w={w} m={m} />
       <SpotLamp p={[3.07, 0, 3.32]} m={m} on={lightsOn} />
-      <TreeShelf p={[1.64, 0, 3.12]} rotY={Math.PI / 2} w={w} />
-      <Etagere w={w} m={m} />
+      <TreeShelf p={[6.3, 0, 3.47]} rotY={Math.PI} w={w} />
+      <group position={[1.73, 0, 3.12]} rotation={[0, -Math.PI / 2, 0]}><group position={[-6.33, 0, -3.39]}><Etagere w={w} m={m} /></group></group>
       <Frame p={[2.78, 1.62, 0.0]} w={0.5} h={0.7} tex={artCanvas(47, ['#d1a35a', '#6c7f86', '#efe2cf', '#3a3a38', '#b7735b'])} m={m} />
-      <Curtain x={6.58} z1={2.85} z2={3.55} m={m} />
-      <Box b={[6.55, 6.61, H - 0.03, H, 0.02, 3.58]} m={m.whiteMatt} />
     </group>
   );
 }
@@ -589,7 +589,7 @@ function BedroomStuff({ w, m, on }: { w: Woods; m: Mats; on: boolean }) {
       </group>
       </group>
       {/* standing mirror leaning against the east wall */}
-      <group position={[W - 0.23, 0, 5.97]} rotation={[0, Math.PI / 2, 0]}><group rotation={[0.14, 0, 0]}>
+      <group position={[W - 0.23, 0, 5.78]} rotation={[0, Math.PI / 2, 0]}><group rotation={[0.14, 0, 0]}>
         {([[-0.22, -0.2, 0, 1.62], [0.2, 0.22, 0, 1.62], [-0.22, 0.22, 0, 0.02], [-0.22, 0.22, 1.6, 1.62]] as const).map(([a, b, y1, y2], i) => (
           <Box key={i} b={[a, b, y1, y2, 0, 0.02]} m={w.blackMetal} />
         ))}
@@ -616,8 +616,6 @@ export function Bedroom({ m, lightsOn }: { m: Mats; lightsOn: boolean }) {
     <group>
       <group position={[-1.57, 0, 0]}><Bed w={w} m={m} /></group>
       <BedroomStuff w={w} m={m} on={lightsOn} />
-      <Curtain x={W - 0.1} z1={4.18} z2={4.32} m={m} />
-      <Curtain x={W - 0.1} z1={5.46} z2={5.68} m={m} />
       <Box b={[W - 0.13, W - 0.07, H - 0.03, H, 4.2, 5.7]} m={m.whiteMatt} />
       <WalnutRacks m={m} />
     </group>
